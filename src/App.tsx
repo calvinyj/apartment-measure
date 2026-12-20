@@ -5,6 +5,7 @@ import { LayoutsPage } from './components/LayoutsPage'
 import { LightingPlanner } from './components/LightingPlanner'
 import { MeasureView } from './components/MeasureView'
 import { PlanEditor } from './components/PlanEditor'
+import { PowerPage } from './components/PowerPage'
 import { Report } from './components/Report'
 import { SettingsPage } from './components/SettingsPage'
 import { Viewer2D } from './components/Viewer2D'
@@ -20,6 +21,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'lighting', label: 'Electrical' },
   { id: 'cabinets', label: 'Cabinets' },
   { id: 'furniture', label: 'Furniture' },
+  { id: 'power', label: 'Power' },
   { id: '2d', label: '2D' },
   { id: '3d', label: '3D' },
   { id: 'report', label: 'Report' },
@@ -93,6 +95,7 @@ export function App() {
         {current === 'lighting' && <LightingPlanner />}
         {current === 'cabinets' && <CabinetPlanner />}
         {current === 'furniture' && <FurniturePlanner />}
+        {current === 'power' && <PowerPage />}
         {current === 'report' && <Report />}
         {current === 'settings' && <SettingsPage />}
       </main>
