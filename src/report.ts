@@ -4,6 +4,7 @@ import { FAN_SIZES, fixtureList, formatWatts, TUBE_SIZES, type FixtureRow } from
 import { openingList, type OpeningRow } from './geometry/openings'
 import { wallFaceLength } from './geometry/pillars'
 import { plugSchedule, type PlugTally } from './geometry/plugs'
+import { countedGroups, powerEstimate } from './power'
 import type { Solved, SolvedRoom } from './geometry/solve'
 import type { LengthUnit, PlugPoint, Project, Settings } from './types'
 import { formatLength } from './units'
@@ -19,6 +20,7 @@ export const REPORT_SECTIONS = [
   { id: 'plugs', label: 'Plug points' },
   { id: 'cabinets', label: 'Cabinets' },
   { id: 'furniture', label: 'Furniture & appliances' },
+  { id: 'power', label: 'Power estimate' },
 ] as const
 
 export type ReportSection = (typeof REPORT_SECTIONS)[number]['id']
@@ -35,6 +37,7 @@ export function filledSections(project: Project, solved: Solved): ReportSection[
     plugs: plugSchedule(project.rooms, project.plugs).length > 0,
     cabinets: project.cabinets.length > 0,
     furniture: furnitureList(project.rooms, project.furniture).length > 0,
+    power: countedGroups(powerEstimate(project, solved)).length > 0,
   }
   return REPORT_SECTIONS.flatMap((s) => (has[s.id] ? [s.id] : []))
 }

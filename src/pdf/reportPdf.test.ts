@@ -35,12 +35,12 @@ const headings = (doc: ReturnType<typeof pdf>) =>
 describe('report PDF', () => {
   it('has the sections with something in them, in the Report tab’s order', () => {
     const p = project()
-    expect(filledSections(p, solveProject(p))).toEqual(['plan', 'area', 'rooms', 'openings', 'aircon', 'lighting', 'plugs', 'furniture'])
+    expect(filledSections(p, solveProject(p))).toEqual(['plan', 'area', 'rooms', 'openings', 'aircon', 'lighting', 'plugs', 'furniture', 'power'])
     // The plan is left out without its drawing, which is made from the page.
-    expect(headings(pdf(p))).toEqual(['Floor area', 'Rooms', 'Doors & windows', 'Aircon sizing', 'Lighting & fans', 'Plug points', 'Furniture & appliances'])
+    expect(headings(pdf(p))).toEqual(['Floor area', 'Rooms', 'Doors & windows', 'Aircon sizing', 'Lighting & fans', 'Plug points', 'Furniture & appliances', 'Power estimate'])
     const empty = { ...project(), lights: [], plugs: [], furniture: [] }
     empty.rooms[0].edges[0].openings = []
-    expect(filledSections(empty, solveProject(empty))).toEqual(['plan', 'area', 'rooms', 'aircon'])
+    expect(filledSections(empty, solveProject(empty))).toEqual(['plan', 'area', 'rooms', 'aircon', 'power'])
   })
 
   it('has only the sections picked', () => {

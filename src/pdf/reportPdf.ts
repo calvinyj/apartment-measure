@@ -11,6 +11,7 @@ import { fixtureList } from '../geometry/lights'
 import { OPENING_LABELS, openingList } from '../geometry/openings'
 import { bySize, plugSchedule } from '../geometry/plugs'
 import type { Solved, SolvedRoom } from '../geometry/solve'
+import { countedGroups, DAYS_PER_MONTH, drawLabel, formatCost, formatKwh, householdSummary, kindsInUse, powerEstimate, rowNote, useLabel } from '../power'
 import {
   addTally,
   fixtureQty,
@@ -171,6 +172,10 @@ function sections(project: Project, solved: Solved, chosen: ReportSection[], ima
   const unit = settings.inputUnit
   const out: Partial<Record<ReportSection, Content[]>> = {}
   const want = (id: ReportSection) => chosen.includes(id)
+  /** A headline figure, with what it is above it and a note under it. */
+  const stat = (label: string, value: string, sub: string): Content => ({
+    stack: [{ text: label, style: 'sub' }, { text: value, fontSize: 15, bold: true, margin: [0, 1, 0, 1] }, { text: sub, style: 'sub' }],
+  })
 
   if (want('plan') && images.plan) {
     out.plan = [{ image: images.plan.url, fit: [PAGE_W, 600], alignment: 'center' }, note(PLAN_NOTE)]
@@ -179,9 +184,6 @@ function sections(project: Project, solved: Solved, chosen: ReportSection[], ima
   if (want('area')) {
     const adv = project.advertised
     const advMm2 = adv ? (adv.unit === 'sqft' ? adv.value / M2_TO_SQFT : adv.value) * 1e6 : null
-    const stat = (label: string, value: string, sub: string): Content => ({
-      stack: [{ text: label, style: 'sub' }, { text: value, fontSize: 15, bold: true, margin: [0, 1, 0, 1] }, { text: sub, style: 'sub' }],
-    })
     const pillars = solved.rooms.some((r) => r.pillarArea > 0)
     out.area = [
       {
@@ -409,6 +411,36 @@ function sections(project: Project, solved: Solved, chosen: ReportSection[], ima
         ),
       } as Content,
       note(`Prices are for reference, as you entered them.${unpriced && all > 0 ? ' + Some have no price set yet, so it comes to at least this.' : ''}`),
+    ]
+  }
+
+  const power = powerEstimate(project, solved)
+  const powerGroups = countedGroups(power)
+  if (want('power') && powerGroups.length) {
+    const kinds = kindsInUse(power.config)
+    out.power = [
+      {
+        columns: [
+          stat('Electricity a month', `${formatKwh(power.kwh)} kWh`, `about ${formatKwh(power.kwh / DAYS_PER_MONTH)} kWh a day`),
+          stat('Costs about', formatCost(power.cost), `a month, at RM ${power.config.rate} a kWh`),
+          stat('A year', `${fmtInt(power.kwh * 12)} kWh`, formatCost(power.cost * 12)),
+        ],
+        columnGap: 12,
+      },
+      {
+        margin: [0, 10, 0, 0],
+        ...table(
+          ['', 'Draws', 'On for', 'kWh a month'],
+          powerGroups.flatMap((g): TableCell[][] => [
+            [{ text: g.label, bold: true }, '', '', { text: formatKwh(g.kwh), bold: true }],
+            ...g.rows.map((r): TableCell[] => [withSub(r.name, rowNote(r)), drawLabel(r.use), useLabel(r.use, kinds), formatKwh(r.kwh)]),
+          ]),
+          { widths: ['*', 75, 165, 60], num: [3], foot: ['Total', '', '', formatKwh(power.kwh)] },
+        ),
+      } as Content,
+      note(
+        `For ${householdSummary(power.config)} Worked out from what’s on the plan, with the usual power and use for each appliance: a starting point, not a meter reading.`,
+      ),
     ]
   }
 

@@ -5,6 +5,7 @@ import { formatFacing, roomFacing } from '../geometry/facing'
 import { fixtureList } from '../geometry/lights'
 import { OPENING_LABELS, openingList } from '../geometry/openings'
 import { bySize, plugSchedule } from '../geometry/plugs'
+import { countedGroups, householdSummary, powerEstimate } from '../power'
 import {
   addTally,
   fixtureQty,
@@ -32,6 +33,7 @@ import { ExportPdf } from './ExportPdf'
 import { StatusIcon, StatusSummary } from './Furniture'
 import { LightIcon } from './Lights'
 import { PlugBadge } from './Plugs'
+import { PowerStats, PowerTable } from './PowerPage'
 import { ReportPlan } from './ReportPlan'
 
 /** Each plug point as its badge, with its remark. */
@@ -86,6 +88,8 @@ export function Report() {
   const furniture = furnitureList(project.rooms, project.furniture)
   const statusOf = (v: string) => ORDER_STATUSES.find((s) => s.value === v)!.label
   const openings = openingList(solved)
+  const power = powerEstimate(project, solved)
+  const powerGroups = countedGroups(power)
 
   const exportCsv = () => {
     const rows = [
@@ -182,6 +186,24 @@ export function Report() {
               statusOf(f.status),
               f.url.trim(),
             ]),
+          ]
+        : []),
+      ...(powerGroups.length
+        ? [
+            [],
+            ['Power estimate', 'Kind', 'Room', 'From', 'Watts while on', 'Hours on an office day', 'Hours on a day working from home', 'Hours on a day off', 'kWh a run', 'Runs a week', 'kWh a month'],
+            ...powerGroups.flatMap((g) =>
+              g.rows.map((r) => [
+                r.name,
+                g.label,
+                r.where,
+                r.detail,
+                ...(r.use.by === 'hours' ? [r.use.watts, ...r.use.hours, '', ''] : ['', '', '', '', r.use.kwh, r.use.times]),
+                r.kwh.toFixed(1),
+              ]),
+            ),
+            ['Total', '', '', '', '', '', '', '', '', '', power.kwh.toFixed(1)],
+            ['Cost a month (RM)', '', '', '', '', '', '', '', '', '', power.cost.toFixed(2)],
           ]
         : []),
     ]
@@ -687,6 +709,33 @@ export function Report() {
               Prices are for reference, as you entered them. Plan furniture and appliances on the{' '}
               <button className="link" onClick={() => setTab('furniture')}>
                 Furniture
+              </button>{' '}
+              tab.
+            </p>
+          </>
+        )}
+      </section>
+
+      <section className="card">
+        <h3>Power estimate</h3>
+        {powerGroups.length === 0 ? (
+          <p className="muted">
+            Nothing to estimate yet. Note the aircons on the Plan tab, place lights and fans on the Electrical tab, and add
+            appliances on the Furniture tab; then see the{' '}
+            <button className="link" onClick={() => setTab('power')}>
+              Power
+            </button>{' '}
+            tab.
+          </p>
+        ) : (
+          <>
+            <PowerStats est={power} />
+            <PowerTable est={power} />
+            <p className="muted small">
+              For {householdSummary(power.config)} Worked out from what’s on the plan, with the usual power and use for each
+              appliance: a starting point, not a meter reading. Change the household, or any line, on the{' '}
+              <button className="link" onClick={() => setTab('power')}>
+                Power
               </button>{' '}
               tab.
             </p>

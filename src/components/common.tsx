@@ -123,12 +123,18 @@ export function NumberInput({
   onChange,
   unit,
   list,
+  placeholder,
+  zero,
 }: {
   value: number | null
   onChange: (n: number | null) => void
   unit: string
   /** id of a <datalist> of usual values */
   list?: string
+  /** shown while it's blank, e.g. the value used until one is typed */
+  placeholder?: number | null
+  /** 0 counts as a value */
+  zero?: boolean
 }) {
   const show = (n: number | null) => (n == null ? '' : String(n))
   const [text, setText] = useState(show(value))
@@ -146,6 +152,7 @@ export function NumberInput({
         autoComplete="off"
         list={list}
         value={text}
+        placeholder={show(placeholder ?? null)}
         onFocus={(e) => {
           focused.current = true
           e.target.select()
@@ -164,8 +171,9 @@ export function NumberInput({
             return
           }
           const n = /^\d*\.?\d+$|^\d+\.$/.test(t.trim()) ? parseFloat(t) : NaN
-          setBad(!(n > 0))
-          if (n > 0) onChange(n)
+          const ok = zero ? n >= 0 : n > 0
+          setBad(!ok)
+          if (ok) onChange(n)
         }}
       />
       <span className="unit">{unit}</span>

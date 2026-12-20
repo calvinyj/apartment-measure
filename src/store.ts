@@ -11,6 +11,7 @@ import {
   type Opening,
   type Pillar,
   type PlugPoint,
+  type PowerConfig,
   type Project,
   type Room,
   type RoomType,
@@ -79,6 +80,7 @@ export type Tab =
   | 'lighting'
   | 'cabinets'
   | 'furniture'
+  | 'power'
   | 'report'
   | 'settings'
 export type WizardStep = 'room' | number | 'summary'
@@ -146,6 +148,9 @@ interface State {
   /** one item, or several (e.g. all those at one spot) */
   updateFurniture: (id: string | string[], patch: Partial<FurnitureItem>) => void
   removeFurniture: (id: string) => void
+
+  /** the power estimate's settings; only what's been changed from the usual is kept */
+  updatePower: (patch: Partial<PowerConfig>) => void
 }
 
 const mapRoom = (p: Project, id: string, f: (r: Room) => Room): Project => ({
@@ -327,6 +332,8 @@ export const useStore = create<State>((set, get) => {
       edit((p) => ({ ...p, furniture: p.furniture.map((x) => (ids.includes(x.id) ? { ...x, ...patch } : x)) }))
     },
     removeFurniture: (id) => edit((p) => ({ ...p, furniture: p.furniture.filter((x) => x.id !== id) })),
+
+    updatePower: (patch) => edit((p) => ({ ...p, power: { ...p.power, ...patch } })),
   }
 })
 

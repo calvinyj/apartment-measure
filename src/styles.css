@@ -1768,3 +1768,141 @@ details.more summary {
   height: 190px;
 }
 
+
+/* ---------- power estimate ---------- */
+
+.power-setup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.power-setup > .stack {
+  gap: 16px;
+}
+
+.power-week {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 6px;
+}
+
+.power-week label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.power-week select {
+  padding-left: 6px;
+  padding-right: 2px;
+}
+
+.power-rooms {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.power-rooms label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140px;
+  align-items: center;
+  gap: 8px;
+}
+
+.power-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+
+/* A name, a bar and a figure a row, the bars from one baseline. */
+.power-bars {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  gap: 8px 12px;
+  align-items: center;
+  font-size: 0.92rem;
+}
+
+.power-bar {
+  display: contents;
+}
+
+.power-bar-track {
+  display: block;
+  height: 12px;
+}
+
+.power-bar-fill {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  background: var(--accent);
+  border-radius: 0 4px 4px 0;
+}
+
+.power-bar-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.power-table .power-group th {
+  padding-top: 14px;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.power-table .badge {
+  margin-left: 6px;
+}
+
+/* Room for "3.7 h office · 3.9 h home · 4.4 h off" on one line. */
+.power-table .power-use {
+  min-width: 14.5em;
+}
+
+/* What a line draws and how long it's on, under its name where there's no room for their columns. */
+.power-brief {
+  display: none;
+}
+
+.power-table tr.on td {
+  background: var(--accent-soft);
+  border-bottom-color: transparent;
+}
+
+.power-table tr.power-off td {
+  color: var(--muted);
+}
+
+.power-table tr.power-edit td {
+  background: #f8f8f6;
+  padding: 12px;
+}
+
+.power-add {
+  max-width: 340px;
+}
+
+@media (max-width: 820px) {
+  .power-setup {
+    grid-template-columns: 1fr;
+  }
+  .power-table .wide {
+    display: none;
+  }
+  .power-brief {
+    display: block;
+  }
+  .power-table tr.power-edit td {
+    padding: 12px 8px;
+  }
+  .power-fields {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+}

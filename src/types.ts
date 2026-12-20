@@ -414,6 +414,98 @@ export const DEFAULT_SETTINGS: Settings = {
   showPlanImage: true,
 }
 
+/** What a day of the week is like at home: out at work, working from home, or a day off. */
+export type DayKind = 'office' | 'home' | 'off'
+
+export const DAY_KINDS: { value: DayKind; label: string; day: string }[] = [
+  { value: 'office', label: 'Office', day: 'office day' },
+  { value: 'home', label: 'Home', day: 'home day' },
+  { value: 'off', label: 'Off', day: 'day off' },
+]
+
+/** Hours a day, on an office day, a day working from home and a day off. */
+export type DayHours = [office: number, home: number, off: number]
+
+/** What a bedroom or study is used for: slept in, worked in on days working from home, or neither. */
+export type RoomUse = 'sleep' | 'work' | 'spare'
+
+/** When the living area's aircon runs: from dusk to bedtime, whenever someone's home and up, or not at all. */
+export type LivingAircon = 'evening' | 'home' | 'never'
+
+/** A change to one line of the power estimate; whatever isn't set stays as worked out. */
+export interface PowerOverride {
+  /** left out of the estimate */
+  off?: boolean
+  /** watts it draws while it's on, on average */
+  watts?: number
+  /** hours a day it's on, for each kind of day as in a DayHours; null = as worked out for that kind */
+  hours?: (number | null)[]
+  /** for something used by the run (a wash, a bake): kWh each time */
+  kwh?: number
+  /** and how many times a week */
+  times?: number
+}
+
+/** An appliance that isn't on the plan, added on the Power tab. */
+export interface PowerExtra {
+  id: string
+  /** which usual appliance it is (see APPLIANCES in power.ts), or 'other' */
+  type: string
+  name: string
+}
+
+/** Who lives here and how, for the monthly power estimate. */
+export interface PowerConfig {
+  people: number
+  /** each day of the week, Monday first */
+  week: DayKind[]
+  /** times of day, in hours from midnight: getting up, and going to bed */
+  wake: number
+  bed: number
+  /** on an office day: leaving home, and getting back */
+  leave: number
+  back: number
+  /** hours worked on a day working from home */
+  workHours: number
+  /** hours out of the house on a day off */
+  outHours: number
+  /** the aircons are inverter units */
+  inverter: boolean
+  /** aircon on while sleeping, and while working from home */
+  acSleep: boolean
+  acWork: boolean
+  acLiving: LivingAircon
+  /** RM per kWh */
+  rate: number
+  /** what a bedroom or study is used for, by room id; one that's missing is worked out */
+  rooms: Record<string, RoomUse>
+  /** changes to lines of the estimate, by the line's key */
+  overrides: Record<string, PowerOverride>
+  extras: PowerExtra[]
+}
+
+/** TNB's home tariff from July 2025: energy 27.03 + capacity 4.55 + network 12.85 sen per kWh. */
+export const DEFAULT_POWER_RATE = 0.4443
+
+export const DEFAULT_POWER: PowerConfig = {
+  people: 2,
+  week: ['office', 'office', 'office', 'office', 'office', 'off', 'off'],
+  wake: 7,
+  bed: 23,
+  leave: 8,
+  back: 19,
+  workHours: 9,
+  outHours: 4,
+  inverter: true,
+  acSleep: true,
+  acWork: true,
+  acLiving: 'evening',
+  rate: DEFAULT_POWER_RATE,
+  rooms: {},
+  overrides: {},
+  extras: [],
+}
+
 export interface PlanImage {
   /** server URL for stored layouts; a data: URL inside exported files */
   src: string
@@ -435,4 +527,6 @@ export interface Project {
   plugs: PlugPoint[]
   cabinets: Cabinet[]
   furniture: FurnitureItem[]
+  /** how the home is lived in, for the power estimate; missing = the usual (DEFAULT_POWER) */
+  power?: Partial<PowerConfig>
 }
